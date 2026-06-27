@@ -1,0 +1,76 @@
+import axios from "axios";
+
+class RaspiRepositories {
+  static async collectData({ ip }: { ip: string }): Promise<any> {
+    try {
+      const response = await axios.get(`http://${ip}:5001/api/data`);
+      return response.data;
+    } catch (error: any) {
+      throw new Error(`Failed to collect data from ${ip}: ${error.message}`);
+    }
+  }
+
+  static async configureDevice({
+    ip,
+    config,
+  }: {
+    ip: string;
+    config: any;
+  }): Promise<any> {
+    try {
+      const response = await axios.post(`http://${ip}:5001/api/config`, config);
+      return response.data;
+    } catch (error: any) {
+      console.log(error);
+
+      throw new Error(`Failed to configure device at ${ip}: ${error.message}`);
+    }
+  }
+
+  static async checkConnection({ ip }: { ip: string }): Promise<any> {
+    try {
+      const response = await axios.get(`http://${ip}:5001/api/health`);
+      return response.data;
+    } catch (error: any) {
+      throw new Error(`Failed to connect to device at ${ip}: ${error.message}`);
+    }
+  }
+
+  static async getConfig({ ip }: { ip: string }): Promise<any> {
+    try {
+      const response = await axios.get(`http://${ip}:5001/api/network`);
+      return response.data;
+    } catch (error: any) {
+      throw new Error(`Failed to get config at ${ip}: ${error.message}`);
+    }
+  }
+
+  static async getJsonFile({ ip }: { ip: string }): Promise<any> {
+    try {
+      const response = await axios.get(`http://${ip}:5001/api/json-files`);
+      return response.data;
+    } catch (error: any) {
+      throw new Error(`Failed to get config at ${ip}: ${error.message}`);
+    }
+  }
+
+  static async getJsonFilename({
+    ip,
+    filename,
+  }: {
+    ip: string;
+    filename: string;
+  }): Promise<any> {
+    try {
+      const encoded = encodeURIComponent(filename);
+      const response = await axios.get(
+        `http://${ip}:5001/api/json-files/${encoded}`
+      );
+      return response.data;
+    } catch (error: any) {
+      throw new Error(`Failed to get config at ${ip}: ${error.message}`);
+    }
+  }
+}
+
+export default RaspiRepositories;

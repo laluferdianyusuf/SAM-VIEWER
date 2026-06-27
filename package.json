@@ -1,0 +1,20 @@
+{
+  "name": "sam-amman",
+  "private": true,
+  "description": "SAM Amman — speed monitoring & data collection platform",
+  "scripts": {
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:website": "npm run dev --prefix website",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "start:backend": "npm start --prefix backend",
+    "build:website": "npm run build --prefix website",
+    "build:frontend": "npm run build --prefix frontend",
+    "test:backend": "npm test --prefix backend",
+    "migrate:backend": "npm run migrate --prefix backend",
+    "seed:backend": "npm run seed --prefix backend",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f backend",
+    "docker:seed": "docker compose exec backend npx sequelize-cli db:seed:all"
+  }
+}

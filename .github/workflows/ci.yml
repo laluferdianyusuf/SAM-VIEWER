@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — test & syntax
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build TypeScript
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://samamman:samamman@localhost:5432/samamman_test
+
+      - name: Run unit & HTTP tests
+        run: npm test
+        env:
+          JWT_SECRET: ci-test-secret-minimum-32-characters-long
+          NODE_ENV: test
+
+  backend-integration:
+    name: Backend — DB readiness
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: samamman
+          POSTGRES_PASSWORD: samamman
+          POSTGRES_DB: samamman_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U samamman -d samamman_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build TypeScript
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://samamman:samamman@localhost:5432/samamman_test
+
+      - name: Run Prisma migrations
+        run: npx prisma migrate deploy
+        env:
+          JWT_SECRET: ci-test-secret-minimum-32-characters-long
+          NODE_ENV: test
+          DATABASE_URL: postgresql://samamman:samamman@localhost:5432/samamman_test
+
+      - name: Check readiness endpoint
+        run: |
+          node -e "
+          process.env.JWT_SECRET='ci-test-secret-minimum-32-characters-long';
+          process.env.DATABASE_URL='postgresql://samamman:samamman@localhost:5432/samamman_test';
+          const request = require('supertest');
+          const { createApp } = require('./dist/app');
+          request(createApp()).get('/health/ready').expect(200).end((err, res) => {
+            if (err) throw err;
+            if (res.body.data.database !== 'connected') throw new Error('DB not connected');
+            console.log('Readiness OK');
+          });
+          "
+
+  website:
+    name: Website — build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: http://localhost:2090
+
+  frontend:
+    name: Electron — build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build renderer
+        run: npm run build
+        env:
+          VITE_API_URL: http://localhost:2090
+
+      - name: Transpile Electron main
+        run: npm run transpile:electron

@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+
+  --color-surface-50: #f8fafc;
+  --color-surface-100: #f1f5f9;
+  --color-surface-200: #e2e8f0;
+  --color-surface-300: #cbd5e1;
+  --color-surface-700: #334155;
+  --color-surface-800: #1e293b;
+  --color-surface-900: #0f172a;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0f766e;
+  --primary-foreground: #f0fdfa;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #ecfdf5;
+  --accent-foreground: #115e59;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #14b8a6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground text-sm leading-relaxed;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply min-h-screen flex flex-col bg-surface-50;
+  }
+
+  .app-header {
+    @apply shrink-0 bg-surface-900 text-white shadow-lg shadow-surface-900/20;
+  }
+
+  .app-content {
+    @apply flex-1 overflow-auto p-5 md:p-6;
+  }
+
+  .app-statusbar {
+    @apply shrink-0 border-t border-surface-200 bg-white/90 backdrop-blur-sm px-5 py-2.5 text-xs text-surface-700;
+  }
+
+  .panel {
+    @apply rounded-xl border border-surface-200 bg-white shadow-sm;
+  }
+
+  .panel-header {
+    @apply px-4 py-3 border-b border-surface-200 bg-surface-50/80 rounded-t-xl;
+  }
+
+  .panel-title {
+    @apply text-sm font-semibold text-surface-800 tracking-tight;
+  }
+
+  .panel-body {
+    @apply p-4;
+  }
+
+  .field-label {
+    @apply block text-xs font-medium text-surface-700 mb-1.5;
+  }
+
+  .empty-state {
+    @apply flex items-center justify-center text-sm text-muted-foreground rounded-xl border border-surface-200 bg-white shadow-sm;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .status-badge--online {
+    @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200;
+  }
+
+  .status-badge--offline {
+    @apply bg-red-50 text-red-700 ring-1 ring-red-200;
+  }
+
+  .data-table {
+    @apply w-full text-xs border-collapse overflow-hidden rounded-lg border border-surface-200;
+  }
+
+  .filter-bar {
+    @apply rounded-xl border border-surface-200 bg-white shadow-sm p-4 flex flex-wrap items-end gap-4;
+  }
+
+  .filter-group {
+    @apply flex flex-col gap-1.5 min-w-0;
+  }
+
+  .filter-group-row {
+    @apply flex items-center gap-2 flex-wrap;
+  }
+}

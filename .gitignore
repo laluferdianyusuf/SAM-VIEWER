@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+.env.local
+backend/.env
+frontend/.env
+website/.env
+backend/config/gcs-key.json
+
+# Build output
+frontend/dist-react/
+frontend/dist-electron/
+website/dist/
+backend/videos/*
+!backend/videos/.gitkeep
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+.env
+# Docker local overrides (optional)
+docker-compose.override.yml

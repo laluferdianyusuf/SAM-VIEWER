@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  userId     String       @id
+  username   String?
+  password   String?
+  credential String?
+  createdAt  DateTime
+  updatedAt  DateTime
+  devices    UserDevice[]
+
+  @@map("users")
+}
+
+model Device {
+  deviceId         String       @id
+  samId            String?
+  deviceIP         String?
+  deviceRootFolder String?
+  cameraIP         String?
+  cameraRootFolder String?
+  cameraType       String?
+  location         String?
+  utc              Boolean?
+  timezone         Int?
+  speedCalFactor   Float?    @default(1) @map("speed_cal_factor")
+  speedCalOffset   Float?    @default(0) @map("speed_cal_offset")
+  speedCalUpdatedAt DateTime? @map("speed_cal_updated_at")
+  createdAt        DateTime
+  updatedAt        DateTime
+  dataRecords      DataRecord[]
+  users            UserDevice[]
+
+  @@map("devices")
+}
+
+model DataRecord {
+  id         Int      @id @default(autoincrement())
+  speed      Float?
+  speedRaw   Float?   @map("speed_raw")
+  video      String?
+  localVideo String?
+  deviceId   String?
+  samId      String?
+  category   String?
+  createdAt  DateTime
+  updatedAt  DateTime
+  device     Device?  @relation(fields: [deviceId], references: [deviceId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("data")
+}
+
+model Schedule {
+  id        Int      @id @default(autoincrement())
+  samIds    String
+  startTime DateTime @db.Time(6)
+  type      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@map("schedules")
+}
+
+model Email {
+  id        Int      @id @default(autoincrement())
+  emailName String?
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@map("emails")
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  activity  String?
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@map("logs")
+}
+
+model Location {
+  id        Int      @id @default(autoincrement())
+  location  String?
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@map("locations")
+}
+
+model UserDevice {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  deviceId  String
+  createdAt DateTime
+  updatedAt DateTime
+  user      User     @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  device    Device   @relation(fields: [deviceId], references: [deviceId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("user_devices")
+}

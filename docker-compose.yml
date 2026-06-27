@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-samamman}
+      POSTGRES_PASSWORD: ${DB_PASS:-samamman}
+      POSTGRES_DB: ${DB_NAME:-samamman}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER:-samamman} -d ${DB_NAME:-samamman}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: db
+      NODE_ENV: production
+      HOST: 0.0.0.0
+    ports:
+      - "${PORT:-2090}:2090"
+      - "${SOCKET_PORT:-2091}:2091"
+    volumes:
+      - backend_videos:/app/videos
+
+  website:
+    build:
+      context: ./website
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:2090}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEBSITE_PORT:-8080}:80"
+
+volumes:
+  postgres_data:
+  backend_videos:

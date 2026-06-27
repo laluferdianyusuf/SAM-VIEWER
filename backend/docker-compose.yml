@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: superuser
+      POSTGRES_DB: SamViewerDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    image: ferdian02/backend-backend:latest
+    container_name: node_backend
+    restart: always
+    env_file: .env
+    ports:
+      - "2090:2090"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
