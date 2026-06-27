@@ -9,11 +9,11 @@ export default function Auth() {
         <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl" />
       </div>
 
-      <div className="relative w-full max-w-md animate-slide-up">
-        <div className="panel shadow-2xl shadow-black/20 border-0 rounded-xl">
+      <div className="relative w-full overflow-hidden max-w-[400px] animate-slide-up rounded-2xl ">
+        <div className="panel shadow-2xl py-6 shadow-black/20 border-0 ">
           <div className="h-1.5 rounded-t-xl bg-gradient-to-r from-brand-400 via-brand-600 to-brand-700" />
 
-          <div className="p-8">
+          <div className="p-8 space-y-6">
             <div className="flex flex-col items-center text-center mb-8">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 mb-4">
                 <FiActivity className="h-7 w-7" />
